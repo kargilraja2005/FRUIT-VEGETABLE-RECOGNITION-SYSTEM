@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fruit &amp; Vegetable Recognition and Information System</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #e8f5e9 0%, #f1f8f4 100%);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+        }
+
+        .floating-fruit {
+            position: fixed;
+            font-size: 60px;
+            filter: drop-shadow(0 5px 15px rgba(0,0,0,0.1));
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.12;
+        }
+        .fruit-1 { top: 10%; left: 5%; animation: float1 8s infinite ease-in-out; }
+        .fruit-2 { top: 60%; left: 8%; animation: float2 10s infinite ease-in-out; }
+        .fruit-3 { top: 15%; right: 10%; animation: float3 9s infinite ease-in-out; }
+        .fruit-4 { bottom: 15%; right: 8%; animation: float4 11s infinite ease-in-out; }
+
+        @keyframes float1 { 0%,100% { transform: translateY(0px) rotate(0deg); } 50% { transform: translateY(-20px) rotate(5deg); } }
+        @keyframes float2 { 0%,100% { transform: translateY(0px) rotate(-5deg); } 50% { transform: translateY(-25px) rotate(0deg); } }
+        @keyframes float3 { 0%,100% { transform: translateY(0px) translateX(0px); } 50% { transform: translateY(-15px) translateX(10px); } }
+        @keyframes float4 { 0%,100% { transform: translateY(0px) rotate(3deg); } 50% { transform: translateY(-30px) rotate(-3deg); } }
+
+        .container { max-width: 1200px; margin: 0 auto; position: relative; z-index: 1; }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 40px 20px 25px;
+            background: white;
+            border-radius: 25px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            border: 3px solid white;
+        }
+        .header h1 {
+            font-size: 3em;
+            font-weight: 700;
+            background: linear-gradient(135deg, #2e7d32 0%, #66bb6a 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+        .header .subtitle { font-size: 1.1em; color: #4caf50; font-weight: 500; }
+
+        .category-pills {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-bottom: 30px;
+            padding: 25px;
+            background: white;
+            border-radius: 25px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            border: 3px solid white;
+        }
+        .pill-btn {
+            background: white;
+            color: #2e7d32;
+            border: 3px solid #c8e6c9;
+            padding: 16px 40px;
+            font-size: 1.1em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+            min-width: 200px;
+        }
+        .pill-btn:hover {
+            background: #f1f8f4;
+            border-color: #81c784;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(102,187,106,0.2);
+        }
+        .pill-btn.active {
+            background: linear-gradient(135deg, #66bb6a 0%, #4caf50 100%);
+            color: white;
+            border-color: #4caf50;
+            box-shadow: 0 5px 20px rgba(102,187,106,0.3);
+        }
+
+        .content-card {
+            background: white;
+            border-radius: 25px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+            min-height: 500px;
+            border: 3px solid white;
+        }
+        .page-section { display: none; animation: fadeIn 0.4s ease; }
+        .page-section.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Upload */
+        .upload-area {
+            background: linear-gradient(145deg, #f1f8f4 0%, #e8f5e9 100%);
+            border: 3px dashed #a5d6a7;
+            border-radius: 20px;
+            padding: 60px 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 30px;
+        }
+        .upload-area:hover, .upload-area.dragover {
+            border-color: #66bb6a;
+            background: linear-gradient(145deg, #e8f5e9 0%, #dcedc8 100%);
+            transform: translateY(-3px);
+        }
+        .upload-icon {
+            width: 90px; height: 90px;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, #66bb6a 0%, #4caf50 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 45px;
+            color: white;
+            box-shadow: 0 8px 20px rgba(102,187,106,0.3);
+        }
+        .upload-area h3 { font-size: 1.5em; color: #2e7d32; margin-bottom: 10px; font-weight: 600; }
+        .upload-area p { color: #66bb6a; font-size: 1em; }
+
+        #previewImg {
+            max-width: 300px;
+            max-height: 250px;
+            border-radius: 12px;
+            margin: 12px auto 0;
+            display: block;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .btn-analyze {
+            background: linear-gradient(135deg, #66bb6a 0%, #4caf50 100%);
+            color: white;
+            border: none;
+            padding: 16px 50px;
+            font-size: 1.1em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            box-shadow: 0 6px 20px rgba(102,187,106,0.3);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .btn-analyze:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(102,187,106,0.4); }
+        .btn-analyze:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        /* Items Grid */
+        .items-container { max-height: 550px; overflow-y: auto; padding-right: 10px; }
+        .items-container::-webkit-scrollbar { width: 8px; }
+        .items-container::-webkit-scrollbar-track { background: #f1f8f4; border-radius: 10px; }
+        .items-container::-webkit-scrollbar-thumb { background: #66bb6a; border-radius: 10px; }
+
+        .category-group { margin-bottom: 35px; }
+        .category-group h2 { color: #2e7d32; font-size: 1.6em; margin-bottom: 20px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+
+        .items-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 18px; }
+        .item-card {
+            background: linear-gradient(145deg, #f9fdf9 0%, #f1f8f4 100%);
+            border: 2px solid #c8e6c9;
+            border-radius: 18px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .item-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(102,187,106,0.2);
+            border-color: #66bb6a;
+            background: linear-gradient(145deg, #f1f8f4 0%, #e8f5e9 100%);
+        }
+        .item-card .emoji { font-size: 3.2em; margin-bottom: 8px; }
+        .item-card .name { color: #2e7d32; font-size: 0.95em; font-weight: 600; text-transform: capitalize; }
+
+        /* Detail Page */
+        .detail-page {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(135deg, #e8f5e9 0%, #f1f8f4 100%);
+            z-index: 2000;
+            overflow-y: auto;
+            padding: 20px;
+            animation: slideIn 0.4s ease;
+        }
+        .detail-page.active { display: block; }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(100%); }
+            to   { opacity: 1; transform: translateX(0); }
+        }
+
+        .detail-container { max-width: 1000px; margin: 0 auto; }
+
+        .back-button {
+            background: linear-gradient(135deg, #66bb6a 0%, #4caf50 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(102,187,106,0.3);
+        }
+        .back-button:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(102,187,106,0.4); }
+
+        .detail-header {
+            background: white;
+            border-radius: 25px;
+            padding: 50px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+            border: 3px solid white;
+        }
+        .detail-emoji { font-size: 8em; margin-bottom: 20px; }
+        .detail-title { font-size: 3em; color: #2e7d32; font-weight: 700; margin-bottom: 15px; text-transform: capitalize; }
+        .detail-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #66bb6a 0%, #4caf50 100%);
+            color: white;
+            padding: 10px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1.1em;
+            box-shadow: 0 4px 15px rgba(102,187,106,0.3);
+        }
+
+        .detail-content {
+            background: white;
+            border-radius: 25px;
+            padding: 45px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+            border: 3px solid white;
+        }
+        .detail-section {
+            margin-bottom: 35px;
+            padding-bottom: 35px;
+            border-bottom: 2px solid #e8f5e9;
+        }
+        .detail-section:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+        .detail-section h3 { color: #2e7d32; font-size: 1.6em; margin-bottom: 15px; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+        .detail-section p { color: #4a4a4a; font-size: 1.05em; line-height: 1.9; white-space: pre-line; }
+
+        /* Detail loading spinner */
+        .detail-loading {
+            text-align: center;
+            padding: 40px;
+            color: #66bb6a;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+        .detail-loading .spinner { margin: 0 auto 15px; }
+
+        /* Loading */
+        .loading { display: none; text-align: center; margin: 30px 0; }
+        .loading.active { display: block; }
+        .spinner {
+            border: 4px solid #e8f5e9;
+            border-top: 4px solid #66bb6a;
+            border-radius: 50%;
+            width: 50px; height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .loading-text { color: #4caf50; font-weight: 600; font-size: 1.05em; }
+
+        /* Result Box */
+        .result-box {
+            background: linear-gradient(145deg, #f1f8f4 0%, #e8f5e9 100%);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            border: 3px solid #c8e6c9;
+            margin-top: 30px;
+            display: none;
+        }
+        .result-box.active { display: block; }
+        .result-box.error { border-color: #ef9a9a; background: linear-gradient(145deg, #fff5f5 0%, #ffebee 100%); }
+
+        .result-box .icon { font-size: 3em; margin-bottom: 15px; }
+        .result-box h4 { color: #2e7d32; font-size: 1.3em; margin-bottom: 15px; font-weight: 600; }
+        .result-box.error h4 { color: #c62828; }
+
+        .result-box .prediction {
+            font-size: 2.5em;
+            color: #4caf50;
+            font-weight: 800;
+            margin: 15px 0;
+            text-transform: capitalize;
+        }
+        .result-box .error-msg { font-size: 1.1em; color: #c62828; margin: 10px 0; }
+
+        .confidence-section { margin-top: 20px; background: white; padding: 20px; border-radius: 12px; }
+        .confidence-label { color: #2e7d32; font-weight: 600; margin-bottom: 10px; }
+        .confidence-bar { background: #e8f5e9; height: 12px; border-radius: 6px; overflow: hidden; margin: 10px 0; }
+        .confidence-fill { height: 100%; background: linear-gradient(90deg, #66bb6a 0%, #4caf50 100%); transition: width 1s ease; border-radius: 6px; }
+        .confidence-text { color: #4caf50; font-weight: 700; font-size: 1.1em; margin-top: 8px; }
+
+        /* "See Details" button inside result box */
+        .btn-details {
+            display: inline-block;
+            margin-top: 18px;
+            background: linear-gradient(135deg, #2e7d32 0%, #66bb6a 100%);
+            color: white;
+            border: none;
+            padding: 12px 35px;
+            font-size: 1em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(46,125,50,0.3);
+        }
+        .btn-details:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(46,125,50,0.4); }
+
+        /* Invalid / unclear image card */
+        .invalid-box {
+            display: none;
+            margin-top: 30px;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+            animation: fadeIn 0.4s ease;
+        }
+        .invalid-box.active { display: block; }
+
+        .invalid-banner {
+            padding: 10px 20px;
+            font-size: 0.85em;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: white;
+        }
+        .invalid-banner.low-conf  { background: linear-gradient(90deg, #f57c00, #ffa726); }
+        .invalid-banner.wrong-img { background: linear-gradient(90deg, #c62828, #ef5350); }
+
+        .invalid-body {
+            background: white;
+            padding: 36px 30px 28px;
+            text-align: center;
+            border: 3px solid transparent;
+        }
+        .invalid-banner.low-conf  + .invalid-body { border-color: #ffcc80; border-top: none; border-radius: 0 0 18px 18px; }
+        .invalid-banner.wrong-img + .invalid-body { border-color: #ef9a9a; border-top: none; border-radius: 0 0 18px 18px; }
+
+        .invalid-illustration {
+            font-size: 5.5em;
+            margin-bottom: 12px;
+            display: block;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.12));
+        }
+
+        .invalid-title {
+            font-size: 1.55em;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        .low-conf  .invalid-title { color: #e65100; }
+        .wrong-img .invalid-title { color: #b71c1c; }
+
+        .invalid-subtitle {
+            font-size: 1em;
+            color: #777;
+            line-height: 1.7;
+            margin-bottom: 22px;
+            max-width: 380px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .invalid-tips {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+        .tip-pill {
+            background: #f5f5f5;
+            border-radius: 50px;
+            padding: 7px 16px;
+            font-size: 0.88em;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .btn-try-again {
+            background: linear-gradient(135deg, #66bb6a 0%, #4caf50 100%);
+            color: white;
+            border: none;
+            padding: 13px 40px;
+            font-size: 1em;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 18px rgba(102,187,106,0.35);
+        }
+        .btn-try-again:hover { transform: translateY(-2px); box-shadow: 0 7px 22px rgba(102,187,106,0.45); }
+
+        .footer { text-align: center; margin-top: 40px; padding: 20px; color: #66bb6a; font-size: 0.95em; }
+
+        @media (max-width: 768px) {
+            .header h1 { font-size: 2em; }
+            .category-pills { flex-direction: column; gap: 12px; }
+            .pill-btn { min-width: auto; width: 100%; }
+            .content-card { padding: 25px; }
+            .items-grid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 12px; }
+            .detail-header { padding: 30px; }
+            .detail-emoji { font-size: 5em; }
+            .detail-title { font-size: 2em; }
+            .detail-content { padding: 25px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating fruits -->
+    <div class="floating-fruit fruit-1">🍎</div>
+    <div class="floating-fruit fruit-2">🥕</div>
+    <div class="floating-fruit fruit-3">🍊</div>
+    <div class="floating-fruit fruit-4">🥬</div>
+
+    <div class="container">
+        <div class="header">
+            <h1>Fruit &amp; Vegetable Recognition</h1>
+            <p class="subtitle">🌿 Recognition and Information System — Powered by AI</p>
+        </div>
+
+        <div class="category-pills">
+            <button class="pill-btn active" onclick="switchTab('upload', event)">📸 Upload &amp; Identify</button>
+            <button class="pill-btn" onclick="switchTab('items', event)">🌿 Fruits &amp; Vegetables</button>
+        </div>
+
+        <div class="content-card">
+            <!-- Upload Section -->
+            <div id="uploadSection" class="page-section active">
+                <form id="uploadForm" enctype="multipart/form-data">
+                    <div class="upload-area" id="dropZone">
+                        <div class="upload-icon">📸</div>
+                        <h3>Upload Your Image</h3>
+                        <p>Drag and drop or click to browse</p>
+                        <p style="font-size:0.9em;color:#a5d6a7;margin-top:8px;">JPG, PNG, JPEG • Max 10MB</p>
+                        <img id="previewImg" src="" alt="Preview" style="display:none;">
+                    </div>
+                    <input type="file" id="fileInput" name="image" accept="image/*" style="display:none;">
+
+                    <div style="text-align:center;">
+                        <button type="submit" class="btn-analyze" id="analyzeBtn" disabled>🔍 Analyze</button>
+                    </div>
+                </form>
+
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p class="loading-text">Analyzing image with AI...</p>
+                </div>
+
+                <!-- Success result -->
+                <div class="result-box" id="resultBox">
+                    <div class="icon">🎯</div>
+                    <h4>Recognition Result</h4>
+                    <div class="prediction" id="predictionText"></div>
+                    <div class="confidence-section">
+                        <p class="confidence-label">Confidence Level</p>
+                        <div class="confidence-bar">
+                            <div class="confidence-fill" id="confidenceBar" style="width:0%"></div>
+                        </div>
+                        <p class="confidence-text" id="confidenceText"></p>
+                    </div>
+                    <button class="btn-details" id="detailsBtn" onclick="openDetailFromResult()">📖 See Full Details</button>
+                </div>
+
+                <!-- Invalid / unclear image card -->
+                <div class="invalid-box" id="invalidBox">
+                    <div class="invalid-banner" id="invalidBanner">⚠ Warning</div>
+                    <div class="invalid-body" id="invalidBody">
+                        <span class="invalid-illustration" id="invalidIcon">🖼️</span>
+                        <div class="invalid-title" id="invalidTitle">Image Not Recognized</div>
+                        <p class="invalid-subtitle" id="invalidSubtitle">We couldn't identify a fruit or vegetable in this image.</p>
+                        <div class="invalid-tips" id="invalidTips"></div>
+                        <button class="btn-try-again" onclick="resetUpload()">🔄 Try Another Image</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Items Section -->
+            <div id="itemsSection" class="page-section">
+                <div class="items-container">
+                    <div class="category-group">
+                        <h2>🍎 Fruits</h2>
+                        <div class="items-grid" id="fruitsGrid"></div>
+                    </div>
+                    <div class="category-group">
+                        <h2>🥕 Vegetables</h2>
+                        <div class="items-grid" id="vegetablesGrid"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p><strong>AI Fruit Recognition System</strong> | Powered by Machine Learning &amp; Computer Vision</p>
+        </div>
+    </div>
+
+    <!-- Full Page Detail View -->
+    <div class="detail-page" id="detailPage">
+        <div class="detail-container">
+            <button class="back-button" onclick="closeDetail()">← Back</button>
+
+            <div class="detail-header">
+                <div class="detail-emoji" id="detailEmoji">🍎</div>
+                <h1 class="detail-title" id="detailTitle">Loading...</h1>
+                <span class="detail-badge" id="detailBadge">Fruit</span>
+            </div>
+
+            <div class="detail-content" id="detailContent">
+                <div class="detail-loading">
+                    <div class="spinner"></div>
+                    <p>Loading information from database...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ─── Data ───────────────────────────────────────────────────────────────
+        const items = {
+            fruits: [
+                { name: 'apple', emoji: '🍎' }, { name: 'apricot', emoji: '🍑' },
+                { name: 'avocado', emoji: '🥑' }, { name: 'banana', emoji: '🍌' },
+                { name: 'blackberry', emoji: '🫐' }, { name: 'blueberry', emoji: '🫐' },
+                { name: 'cantaloupe', emoji: '🍈' }, { name: 'cherry', emoji: '🍒' },
+                { name: 'coconut', emoji: '🥥' }, { name: 'cranberry', emoji: '🔴' },
+                { name: 'date', emoji: '🌰' }, { name: 'dragon_fruit', emoji: '🐲' },
+                { name: 'fig', emoji: '🟣' }, { name: 'grape', emoji: '🍇' },
+                { name: 'grapefruit', emoji: '🍊' }, { name: 'guava', emoji: '🟢' },
+                { name: 'honeydew', emoji: '🍈' }, { name: 'kiwi', emoji: '🥝' },
+                { name: 'mango', emoji: '🥭' }, { name: 'nectarine', emoji: '🍑' },
+                { name: 'orange', emoji: '🍊' }, { name: 'papaya', emoji: '🟠' },
+                { name: 'passion_fruit', emoji: '🟣' }, { name: 'peach', emoji: '🍑' },
+                { name: 'pear', emoji: '🍐' }, { name: 'pineapple', emoji: '🍍' },
+                { name: 'plum', emoji: '🟣' }, { name: 'pomegranate', emoji: '🔴' },
+                { name: 'raspberry', emoji: '🍓' }, { name: 'strawberry', emoji: '🍓' },
+                { name: 'watermelon', emoji: '🍉' }
+            ],
+            vegetables: [
+                { name: 'asparagus', emoji: '🌿' }, { name: 'bell_pepper', emoji: '🫑' },
+                { name: 'broccoli', emoji: '🥦' }, { name: 'cabbage', emoji: '🥬' },
+                { name: 'carrot', emoji: '🥕' }, { name: 'cauliflower', emoji: '🥦' },
+                { name: 'celery', emoji: '🌿' }, { name: 'corn', emoji: '🌽' },
+                { name: 'cucumber', emoji: '🥒' }, { name: 'eggplant', emoji: '🍆' },
+                { name: 'leek', emoji: '🧅' }, { name: 'lettuce', emoji: '🥬' },
+                { name: 'pea', emoji: '🫛' }, { name: 'potato', emoji: '🥔' },
+                { name: 'radish', emoji: '🔴' }, { name: 'spinach', emoji: '🥬' },
+                { name: 'sweet_potato', emoji: '🍠' }, { name: 'tomato', emoji: '🍅' },
+                { name: 'zucchini', emoji: '🥒' }
+            ]
+        };
+
+        // Track last successful prediction for "See Details" button
+        let lastPrediction = null;
+
+        // ─── Populate grids ──────────────────────────────────────────────────────
+        function populateItems() {
+            const fruitsGrid = document.getElementById('fruitsGrid');
+            const vegetablesGrid = document.getElementById('vegetablesGrid');
+            items.fruits.forEach(item => fruitsGrid.appendChild(createItemCard(item, 'Fruit')));
+            items.vegetables.forEach(item => vegetablesGrid.appendChild(createItemCard(item, 'Vegetable')));
+        }
+
+        function createItemCard(item, category) {
+            const card = document.createElement('div');
+            card.className = 'item-card';
+            card.onclick = () => showDetail(item.name, item.emoji, category);
+            card.innerHTML = `
+                <div class="emoji">${item.emoji}</div>
+                <div class="name">${item.name.replace(/_/g, ' ')}</div>
+            `;
+            return card;
+        }
+
+        // ─── Detail page (fetches from /get_details/<name>) ──────────────────────
+        function showDetail(name, emoji, category) {
+            // Show overlay immediately with loading state
+            document.getElementById('detailEmoji').textContent = emoji;
+            document.getElementById('detailTitle').textContent = name.replace(/_/g, ' ');
+            document.getElementById('detailBadge').textContent = category;
+            document.getElementById('detailContent').innerHTML = `
+                <div class="detail-loading">
+                    <div class="spinner"></div>
+                    <p>Loading information from database...</p>
+                </div>`;
+            document.getElementById('detailPage').classList.add('active');
+            document.body.style.overflow = 'hidden';
+
+            // Fetch from Flask /get_details/<name>
+            fetch(`/get_details/${encodeURIComponent(name)}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        renderDetailContent(data.data);
+                    } else {
+                        document.getElementById('detailContent').innerHTML = `
+                            <div class="detail-section">
+                                <p style="color:#c62828;">⚠️ ${data.message || 'Could not load data.'}</p>
+                            </div>`;
+                    }
+                })
+                .catch(err => {
+                    document.getElementById('detailContent').innerHTML = `
+                        <div class="detail-section">
+                            <p style="color:#c62828;">⚠️ Network error: ${err.message}</p>
+                        </div>`;
+                });
+        }
+
+        function renderDetailContent(d) {
+            document.getElementById('detailEmoji').textContent = d.emoji || '🌿';
+            document.getElementById('detailBadge').textContent = d.category || '';
+            document.getElementById('detailContent').innerHTML = `
+                <div class="detail-section">
+                    <h3>📝 Description</h3>
+                    <p>${escHtml(d.description)}</p>
+                </div>
+                <div class="detail-section">
+                    <h3>🌱 Nutritional Benefits</h3>
+                    <p>${escHtml(d.nutrition)}</p>
+                </div>
+                <div class="detail-section">
+                    <h3>🍳 Common Uses</h3>
+                    <p>${escHtml(d.uses)}</p>
+                </div>
+                <div class="detail-section">
+                    <h3>🤯 Interesting Facts</h3>
+                    <p>${escHtml(d.facts)}</p>
+                </div>`;
+        }
+
+        function escHtml(str) {
+            if (!str) return '';
+            return str
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        function closeDetail() {
+            document.getElementById('detailPage').classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        // Called from "See Full Details" button after a successful prediction
+        function openDetailFromResult() {
+            if (!lastPrediction) return;
+            // Find emoji from items list
+            const allItems = [...items.fruits, ...items.vegetables];
+            const match = allItems.find(i => i.name === lastPrediction.name);
+            const emoji = match ? match.emoji : '🌿';
+            const category = items.fruits.some(i => i.name === lastPrediction.name) ? 'Fruit' : 'Vegetable';
+            showDetail(lastPrediction.name, emoji, category);
+        }
+
+        // ─── Tab switching ────────────────────────────────────────────────────────
+        function switchTab(tab, event) {
+            document.querySelectorAll('.pill-btn').forEach(btn => btn.classList.remove('active'));
+            if (event && event.target) event.target.classList.add('active');
+            document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+            document.getElementById(tab === 'upload' ? 'uploadSection' : 'itemsSection').classList.add('active');
+        }
+
+        // ─── Upload & Predict ─────────────────────────────────────────────────────
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const uploadForm = document.getElementById('uploadForm');
+        const previewImg = document.getElementById('previewImg');
+
+        dropZone.addEventListener('click', () => fileInput.click());
+
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('dragover');
+        });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            if (e.dataTransfer.files.length) {
+                fileInput.files = e.dataTransfer.files;
+                handleFile();
+            }
+        });
+
+        fileInput.addEventListener('change', handleFile);
+
+        function handleFile() {
+            if (fileInput.files.length > 0) {
+                analyzeBtn.disabled = false;
+                // Show preview
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    previewImg.src = e.target.result;
+                    previewImg.style.display = 'block';
+                };
+                reader.readAsDataURL(fileInput.files[0]);
+                // Hide old results
+                document.getElementById('resultBox').classList.remove('active');
+                document.getElementById('invalidBox').classList.remove('active');
+            }
+        }
+
+        uploadForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (!fileInput.files.length) return;
+
+            document.getElementById('loading').classList.add('active');
+            document.getElementById('resultBox').classList.remove('active');
+            document.getElementById('invalidBox').classList.remove('active');
+            analyzeBtn.disabled = true;
+
+            const formData = new FormData();
+            formData.append('image', fileInput.files[0]);
+
+            fetch('/predict', { method: 'POST', body: formData })
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById('loading').classList.remove('active');
+                    analyzeBtn.disabled = false;
+
+                    if (data.success && data.is_valid) {
+                        // ✅ Successful prediction
+                        const name = data.prediction.toLowerCase().replace(/\s+/g, '_');
+                        lastPrediction = { name, raw: data.prediction };
+                        document.getElementById('predictionText').textContent =
+                            data.prediction.replace(/_/g, ' ');
+                        document.getElementById('confidenceText').textContent =
+                            `${data.confidence}%`;
+                        document.getElementById('resultBox').classList.add('active');
+                        setTimeout(() => {
+                            document.getElementById('confidenceBar').style.width =
+                                `${data.confidence}%`;
+                        }, 100);
+                    } else {
+                        // ❌ Low confidence OR not a fruit/veg
+                        lastPrediction = null;
+                        showInvalidCard(data);
+                    }
+                })
+                .catch(err => {
+                    document.getElementById('loading').classList.remove('active');
+                    analyzeBtn.disabled = false;
+                    showInvalidCard({ low_confidence: false, network_error: true, message: err.message });
+                });
+        });
+
+        // ─── Invalid image card renderer ─────────────────────────────────────────
+        function showInvalidCard(data) {
+            const box     = document.getElementById('invalidBox');
+            const banner  = document.getElementById('invalidBanner');
+            const body    = document.getElementById('invalidBody');
+            const icon    = document.getElementById('invalidIcon');
+            const title   = document.getElementById('invalidTitle');
+            const subtitle = document.getElementById('invalidSubtitle');
+            const tipsEl  = document.getElementById('invalidTips');
+
+            if (data.network_error) {
+                banner.className = 'invalid-banner wrong-img';
+                body.className = 'invalid-body wrong-img';
+                banner.textContent = '⚠ Network Error';
+                icon.textContent = '📡';
+                title.textContent = 'Could Not Connect';
+                subtitle.textContent = `Make sure the Flask server is running.\n${data.message}`;
+                tipsEl.innerHTML = '';
+
+            } else if (data.low_confidence) {
+                banner.className = 'invalid-banner low-conf';
+                body.className = 'invalid-body low-conf';
+                banner.textContent = '⚠ Unclear Image or Unwanted Image';
+                icon.textContent = '🌫️';
+                title.textContent = 'Unclear Image or Unwanted Image';
+                subtitle.textContent =
+                    'The image is unclear, too blurry, or does not appear to be a fruit or vegetable. Please upload a proper, well-lit photo of a fruit or vegetable.';
+                tipsEl.innerHTML = [
+                    '💡 Use good lighting',
+                    '📸 Make sure it\'s in focus',
+                    '🔍 Fill the frame with the item',
+                    '🚫 Avoid blurry or dark shots'
+                ].map(t => `<span class="tip-pill">${t}</span>`).join('');
+
+            } else {
+                banner.className = 'invalid-banner wrong-img';
+                body.className = 'invalid-body wrong-img';
+                banner.textContent = '✗ Not a Fruit or Vegetable';
+                icon.textContent = '🚫';
+                title.textContent = 'Incorrect Image';
+                subtitle.textContent =
+                    'This doesn\'t appear to be a fruit or vegetable. Please upload a photo of a supported item.';
+                tipsEl.innerHTML = [
+                    '🍎 Upload a fruit',
+                    '🥕 Upload a vegetable',
+                    '📷 Single item works best',
+                    '🌿 Check the supported list'
+                ].map(t => `<span class="tip-pill">${t}</span>`).join('');
+            }
+
+            box.classList.add('active');
+        }
+
+        // ─── Reset upload area ────────────────────────────────────────────────────
+        function resetUpload() {
+            document.getElementById('invalidBox').classList.remove('active');
+            document.getElementById('resultBox').classList.remove('active');
+            fileInput.value = '';
+            previewImg.src = '';
+            previewImg.style.display = 'none';
+            analyzeBtn.disabled = true;
+            lastPrediction = null;
+        }
+
+        // ─── Init ─────────────────────────────────────────────────────────────────
+        populateItems();
+    </script>
+</body>
+</html>
